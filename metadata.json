@@ -1,0 +1,8 @@
+{
+  "name": "Remix Aura Knowledge 8",
+  "description": "An advanced study platform featuring NCTB curriculum, organized learning materials, and an integrated Pomodoro timer for students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
