@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type {
   ApplicationRecord,
@@ -19,7 +21,22 @@ interface StoreShape {
   posters: SavedPosterRecord[];
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+function resolveDataDir(): string {
+  const customDir = process.env.DATA_DIR?.trim();
+  if (customDir) {
+    return path.resolve(customDir);
+  }
+  const isServerless =
+    process.env.VERCEL === '1' ||
+    Boolean(process.env.VERCEL_ENV) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+  if (isServerless) {
+    return path.join(os.tmpdir(), 'zakaria-academy-data');
+  }
+  return path.resolve(process.cwd(), 'data');
+}
+
+const DATA_DIR = resolveDataDir();
 const STORE_PATH = path.resolve(DATA_DIR, 'academy-store.json');
 
 function ensureStoreDir() {
@@ -52,7 +69,10 @@ function readStore(): StoreShape {
 
 function writeStoreAtomic(data: StoreShape): void {
   ensureStoreDir();
-  const tmpPath = path.resolve(DATA_DIR, `academy-store.${process.pid}.${Date.now()}.tmp`);
+  const tmpPath = path.resolve(
+    DATA_DIR,
+    `academy-store.${process.pid}.${crypto.randomUUID()}.tmp`,
+  );
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tmpPath, STORE_PATH);
 }
